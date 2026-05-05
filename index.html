@@ -1,1 +1,683 @@
-test
+<!DOCTYPE html>
+
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محلل التشكيلة ⚽</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
+
+:root {
+–gold: #FFD700;
+–gold2: #FFA500;
+–dark: #080e1a;
+–dark2: #0f1d35;
+–dark3: #162848;
+–green: #00e676;
+–red: #ff5252;
+–cyan: #00e5ff;
+–orange: #ff9800;
+}
+
+- { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+font-family: ‘Cairo’, sans-serif;
+background: var(–dark);
+color: #fff;
+min-height: 100vh;
+}
+
+body::before {
+content: ‘’;
+position: fixed;
+inset: 0;
+background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(0,80,30,0.18) 0%, transparent 65%),
+radial-gradient(ellipse at 90% 90%, rgba(255,215,0,0.04) 0%, transparent 50%);
+pointer-events: none;
+z-index: 0;
+}
+
+.wrap { position: relative; z-index: 1; max-width: 820px; margin: 0 auto; padding: 16px 14px 60px; }
+
+header {
+background: linear-gradient(135deg, var(–dark2), var(–dark3));
+border-bottom: 2px solid var(–gold);
+padding: 16px 20px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+position: sticky; top: 0; z-index: 100;
+}
+
+.logo { font-size: 22px; font-weight: 900; color: var(–gold); }
+.logo span { font-size: 13px; color: #7a9cc0; display: block; font-weight: 400; }
+.free-badge {
+background: linear-gradient(135deg, #00c853, #00e676);
+color: #000; font-size: 11px; font-weight: 900;
+padding: 4px 12px; border-radius: 20px;
+}
+
+/* API Key Section */
+.key-card {
+margin-top: 20px;
+background: rgba(255,255,255,0.03);
+border: 1px solid rgba(255,215,0,0.25);
+border-radius: 16px;
+padding: 18px;
+}
+
+.key-card h3 { font-size: 14px; color: var(–gold); margin-bottom: 12px; }
+
+.key-row { display: flex; gap: 8px; align-items: center; }
+
+.key-input {
+flex: 1;
+background: rgba(255,255,255,0.06);
+border: 1px solid rgba(255,255,255,0.15);
+border-radius: 10px;
+padding: 10px 14px;
+color: #fff;
+font-family: ‘Cairo’, sans-serif;
+font-size: 13px;
+outline: none;
+transition: border 0.2s;
+direction: ltr;
+}
+
+.key-input:focus { border-color: var(–gold); }
+
+.key-save-btn {
+padding: 10px 18px;
+background: linear-gradient(135deg, var(–gold), var(–gold2));
+border: none; border-radius: 10px;
+color: #000; font-family: ‘Cairo’, sans-serif;
+font-size: 13px; font-weight: 900; cursor: pointer;
+white-space: nowrap;
+}
+
+.key-hint { font-size: 11px; color: #557; margin-top: 8px; }
+.key-hint a { color: var(–cyan); }
+.key-status { font-size: 12px; margin-top: 6px; }
+.key-status.ok { color: var(–green); }
+.key-status.err { color: var(–red); }
+
+/* Tabs */
+.tabs {
+display: flex; gap: 10px; margin-top: 20px;
+}
+
+.tab-btn {
+flex: 1; padding: 12px;
+background: rgba(255,255,255,0.04);
+border: 1px solid rgba(255,255,255,0.1);
+border-radius: 12px; color: #aaa;
+font-family: ‘Cairo’, sans-serif; font-size: 14px; font-weight: 700;
+cursor: pointer; transition: all 0.2s;
+}
+
+.tab-btn.active {
+background: rgba(255,215,0,0.1);
+border-color: var(–gold); color: var(–gold);
+}
+
+.tab-content { display: none; margin-top: 16px; animation: fadeUp 0.3s ease; }
+.tab-content.active { display: block; }
+
+@keyframes fadeUp { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
+
+/* Upload Tab */
+.upload-zone {
+border: 2px dashed rgba(255,215,0,0.3);
+border-radius: 18px; padding: 36px 20px;
+text-align: center; cursor: pointer;
+background: rgba(255,255,255,0.02);
+transition: all 0.3s;
+}
+
+.upload-zone:hover { border-color: var(–gold); background: rgba(255,215,0,0.04); }
+.upload-zone .icon { font-size: 48px; margin-bottom: 12px; }
+.upload-zone h2 { font-size: 18px; font-weight: 900; color: var(–gold); margin-bottom: 6px; }
+.upload-zone p { font-size: 13px; color: #6a8aaa; }
+
+.upload-btn-styled {
+display: inline-block; margin-top: 16px;
+padding: 11px 26px;
+background: linear-gradient(135deg, var(–gold), var(–gold2));
+color: #000; font-family: ‘Cairo’, sans-serif;
+font-size: 14px; font-weight: 900;
+border-radius: 25px; border: none; cursor: pointer;
+box-shadow: 0 4px 18px rgba(255,215,0,0.25);
+}
+
+#fileInput { display: none; }
+
+.preview-wrap { margin-top: 16px; display: none; }
+.preview-img { width: 100%; border-radius: 12px; border: 1px solid rgba(255,215,0,0.2); max-height: 340px; object-fit: contain; background: #000; }
+
+/* Manual Tab */
+.manual-grid {
+display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+margin-bottom: 16px;
+}
+
+@media(min-width:560px) { .manual-grid { grid-template-columns: repeat(3,1fr); } }
+
+.field-group label { font-size: 11px; color: var(–gold); font-weight: 700; display: block; margin-bottom: 4px; }
+
+.field-group input {
+width: 100%;
+background: rgba(255,255,255,0.06);
+border: 1px solid rgba(255,255,255,0.12);
+border-radius: 8px; padding: 8px 10px;
+color: #fff; font-family: ‘Cairo’, sans-serif; font-size: 13px;
+outline: none; transition: border 0.2s;
+}
+
+.field-group input:focus { border-color: var(–gold); }
+
+.formation-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+
+.fpill {
+padding: 7px 16px; border-radius: 20px;
+border: 1px solid rgba(255,215,0,0.25);
+background: transparent; color: #aaa;
+font-family: ‘Cairo’, sans-serif; font-size: 13px;
+cursor: pointer; transition: all 0.2s;
+}
+
+.fpill.active, .fpill:hover { background: var(–gold); color: #000; font-weight: 700; border-color: var(–gold); }
+
+/* Analyze Button */
+.analyze-btn {
+width: 100%; padding: 15px;
+background: linear-gradient(135deg, #00c853, #00e676);
+border: none; border-radius: 14px;
+color: #000; font-family: ‘Cairo’, sans-serif;
+font-size: 17px; font-weight: 900; cursor: pointer;
+box-shadow: 0 4px 20px rgba(0,230,118,0.25);
+transition: all 0.2s; margin-top: 6px;
+}
+
+.analyze-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(0,230,118,0.35); }
+.analyze-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* Loading */
+.loading-card {
+margin-top: 20px; display: none;
+background: rgba(255,255,255,0.03);
+border: 1px solid rgba(255,215,0,0.15);
+border-radius: 16px; padding: 40px 20px; text-align: center;
+animation: fadeUp 0.3s ease;
+}
+
+.spinner {
+width: 48px; height: 48px;
+border: 3px solid rgba(255,215,0,0.15);
+border-top-color: var(–gold);
+border-radius: 50%;
+animation: spin 0.85s linear infinite;
+margin: 0 auto 16px;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-card p { color: #7a9cc0; font-size: 14px; }
+.loading-title { color: var(–gold); font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+
+/* Results */
+.results { margin-top: 20px; display: none; animation: fadeUp 0.4s ease; }
+
+.rcard {
+background: rgba(255,255,255,0.03);
+border: 1px solid rgba(255,255,255,0.08);
+border-radius: 16px; padding: 20px; margin-bottom: 14px;
+transition: border-color 0.2s;
+}
+
+.rcard:hover { border-color: rgba(255,215,0,0.2); }
+.rcard.gold { border-color: rgba(255,215,0,0.3); }
+
+.rcard-title {
+font-size: 15px; font-weight: 700; color: var(–gold);
+margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+}
+
+.scores-row { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; padding: 10px 0; }
+
+.score-circle {
+width: 84px; height: 84px; border-radius: 50%;
+display: flex; flex-direction: column; align-items: center; justify-content: center;
+font-weight: 900;
+}
+
+.score-circle .n { font-size: 26px; line-height: 1; }
+.score-circle .l { font-size: 10px; color: #7a9cc0; margin-top: 2px; }
+.sg { border: 3px solid var(–gold); background: rgba(255,215,0,0.07); color: var(–gold); }
+.sg2 { border: 3px solid var(–green); background: rgba(0,230,118,0.07); color: var(–green); }
+.sg3 { border: 3px solid var(–red); background: rgba(255,82,82,0.07); color: var(–red); }
+
+.players-list { display: flex; flex-direction: column; gap: 8px; }
+
+.pitem {
+display: flex; align-items: center; justify-content: space-between;
+padding: 9px 12px;
+background: rgba(255,255,255,0.04);
+border-radius: 9px;
+}
+
+.pitem-left { display: flex; align-items: center; gap: 10px; }
+.pos-tag {
+background: var(–dark3); border: 1px solid rgba(255,215,0,0.25);
+color: var(–gold); font-size: 11px; font-weight: 900;
+padding: 3px 8px; border-radius: 6px; min-width: 44px; text-align: center;
+}
+
+.pname { font-size: 13px; font-weight: 600; }
+.prating { font-size: 15px; font-weight: 900; }
+.rg { color: var(–green); } .ro { color: var(–orange); } .rr { color: var(–red); }
+
+.analysis-text { font-size: 14px; line-height: 2; color: #c5d5e8; }
+.analysis-text .g { color: var(–green); }
+.analysis-text .r { color: var(–red); }
+.analysis-text .c { color: var(–cyan); }
+
+.error-box {
+margin-top: 20px; display: none;
+background: rgba(255,82,82,0.07);
+border: 1px solid rgba(255,82,82,0.25);
+border-radius: 14px; padding: 20px; text-align: center; color: var(–red);
+}
+
+.retry-btn {
+margin-top: 12px; padding: 9px 22px;
+background: transparent; border: 1px solid var(–gold);
+color: var(–gold); font-family: ‘Cairo’, sans-serif;
+font-size: 13px; font-weight: 700; border-radius: 20px; cursor: pointer;
+}
+
+.retry-btn:hover { background: var(–gold); color: #000; }
+
+.footer { text-align: center; color: #2a3a4a; font-size: 11px; padding-top: 40px; }
+</style>
+
+</head>
+<body>
+
+<header>
+  <div class="logo">⚽ محلل التشكيلة <span>eFootball AI Analyzer</span></div>
+  <div class="free-badge">مجاني 100%</div>
+</header>
+
+<div class="wrap">
+
+  <!-- API Key -->
+
+  <div class="key-card">
+    <h3>🔑 أدخل Gemini API Key (مجاني من Google)</h3>
+    <div class="key-row">
+      <input type="password" class="key-input" id="apiKey" placeholder="AIza...">
+      <button class="key-save-btn" onclick="saveKey()">حفظ</button>
+    </div>
+    <div class="key-hint">
+      احصل على Key مجاني من <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com</a>
+    </div>
+    <div class="key-status" id="keyStatus"></div>
+  </div>
+
+  <!-- Tabs -->
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('upload', this)">📸 رفع صورة</button>
+    <button class="tab-btn" onclick="switchTab('manual', this)">✍️ إدخال يدوي</button>
+  </div>
+
+  <!-- Upload Tab -->
+
+  <div class="tab-content active" id="tab-upload">
+    <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+      <div class="icon">📸</div>
+      <h2>ارفع صورة تشكيلتك</h2>
+      <p>screenshot من eFootball والذكاء الاصطناعي يحللها مباشرة</p>
+      <button class="upload-btn-styled" onclick="event.stopPropagation();document.getElementById('fileInput').click()">اختر صورة</button>
+      <input type="file" id="fileInput" accept="image/*" onchange="handleFile(event)">
+    </div>
+
+```
+<div class="preview-wrap" id="previewWrap">
+  <img id="previewImg" class="preview-img">
+  <button class="analyze-btn" style="margin-top:14px;" onclick="analyzeImage()">🔍 حلل التشكيلة الآن</button>
+</div>
+```
+
+  </div>
+
+  <!-- Manual Tab -->
+
+  <div class="tab-content" id="tab-manual">
+    <div class="formation-pills" id="fPills">
+      <button class="fpill active" onclick="setF('4-3-3',this)">4-3-3</button>
+      <button class="fpill" onclick="setF('4-2-3-1',this)">4-2-3-1</button>
+      <button class="fpill" onclick="setF('4-4-2',this)">4-4-2</button>
+      <button class="fpill" onclick="setF('3-5-2',this)">3-5-2</button>
+      <button class="fpill" onclick="setF('5-3-2',this)">5-3-2</button>
+    </div>
+    <div class="manual-grid" id="manualGrid"></div>
+    <button class="analyze-btn" onclick="analyzeManual()">🔍 حلل التشكيلة</button>
+  </div>
+
+  <!-- Loading -->
+
+  <div class="loading-card" id="loadingCard">
+    <div class="spinner"></div>
+    <div class="loading-title">الذكاء الاصطناعي يحلل...</div>
+    <p>يشوف اللاعبين • يقرأ الطاقات • يحلل التشكيلة 🔥</p>
+  </div>
+
+  <!-- Error -->
+
+  <div class="error-box" id="errorBox">
+    <div style="font-size:32px;margin-bottom:10px">❌</div>
+    <div id="errorMsg" style="font-size:13px;margin-bottom:4px"></div>
+    <button class="retry-btn" onclick="retry()">حاول مرة ثانية</button>
+  </div>
+
+  <!-- Results -->
+
+  <div class="results" id="results"></div>
+
+</div>
+
+<div class="footer">⚽ محلل التشكيلة | eFootball AI Analyzer | Powered by Gemini</div>
+
+<script>
+// ========== State ==========
+let apiKey = localStorage.getItem('gemini_key') || '';
+let imageB64 = null, imageMime = null;
+let currentFormation = '4-3-3';
+let lastAnalyzeType = null;
+
+// ========== Init ==========
+if (apiKey) {
+  document.getElementById('apiKey').value = apiKey;
+  document.getElementById('keyStatus').textContent = '✅ Key محفوظ';
+  document.getElementById('keyStatus').className = 'key-status ok';
+}
+renderManualGrid();
+
+// ========== API Key ==========
+function saveKey() {
+  const k = document.getElementById('apiKey').value.trim();
+  if (!k.startsWith('AIza')) {
+    document.getElementById('keyStatus').textContent = '❌ Key غير صحيح، يبدأ بـ AIza...';
+    document.getElementById('keyStatus').className = 'key-status err';
+    return;
+  }
+  apiKey = k;
+  localStorage.setItem('gemini_key', k);
+  document.getElementById('keyStatus').textContent = '✅ تم الحفظ!';
+  document.getElementById('keyStatus').className = 'key-status ok';
+}
+
+// ========== Tabs ==========
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+  hideResults();
+}
+
+// ========== Upload ==========
+document.getElementById('fileInput').addEventListener('change', handleFile);
+
+const zone = document.querySelector('.upload-zone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.style.borderColor = 'var(--gold)'; });
+zone.addEventListener('dragleave', () => zone.style.borderColor = '');
+zone.addEventListener('drop', e => {
+  e.preventDefault(); zone.style.borderColor = '';
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith('image/')) processFile(f);
+});
+
+function handleFile(e) { const f = e.target.files[0]; if (f) processFile(f); }
+
+function processFile(f) {
+  imageMime = f.type || 'image/png';
+  const r = new FileReader();
+  r.onload = e => {
+    imageB64 = e.target.result.split(',')[1];
+    document.getElementById('previewImg').src = e.target.result;
+    document.getElementById('previewWrap').style.display = 'block';
+    hideResults();
+  };
+  r.readAsDataURL(f);
+}
+
+// ========== Manual Grid ==========
+const formations = {
+  '4-3-3': [{pos:'GK'},{pos:'RB'},{pos:'CB'},{pos:'CB'},{pos:'LB'},{pos:'CMF'},{pos:'CMF'},{pos:'CMF'},{pos:'RWF'},{pos:'CF'},{pos:'LWF'}],
+  '4-2-3-1': [{pos:'GK'},{pos:'RB'},{pos:'CB'},{pos:'CB'},{pos:'LB'},{pos:'DMF'},{pos:'DMF'},{pos:'RMF'},{pos:'AMF'},{pos:'LMF'},{pos:'CF'}],
+  '4-4-2': [{pos:'GK'},{pos:'RB'},{pos:'CB'},{pos:'CB'},{pos:'LB'},{pos:'RMF'},{pos:'CMF'},{pos:'CMF'},{pos:'LMF'},{pos:'CF'},{pos:'CF'}],
+  '3-5-2': [{pos:'GK'},{pos:'CB'},{pos:'CB'},{pos:'CB'},{pos:'RMF'},{pos:'CMF'},{pos:'DMF'},{pos:'CMF'},{pos:'LMF'},{pos:'CF'},{pos:'CF'}],
+  '5-3-2': [{pos:'GK'},{pos:'RB'},{pos:'CB'},{pos:'CB'},{pos:'CB'},{pos:'LB'},{pos:'CMF'},{pos:'CMF'},{pos:'CMF'},{pos:'CF'},{pos:'CF'}],
+};
+
+function setF(f, btn) {
+  currentFormation = f;
+  document.querySelectorAll('.fpill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderManualGrid();
+}
+
+function renderManualGrid() {
+  const g = document.getElementById('manualGrid');
+  g.innerHTML = formations[currentFormation].map((p, i) => `
+    <div class="field-group">
+      <label>${p.pos}</label>
+      <input type="text" placeholder="اسم اللاعب" id="pn_${i}">
+      <input type="number" placeholder="الطاقة" id="pr_${i}" style="margin-top:4px" min="1" max="120">
+    </div>
+  `).join('');
+}
+
+// ========== Gemini API ==========
+async function callGemini(contents) {
+  if (!apiKey) { showError('أدخل Gemini API Key أولاً'); return null; }
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contents, generationConfig: { maxOutputTokens: 1200 } })
+  });
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.message);
+  return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+}
+
+// ========== Analyze Image ==========
+async function analyzeImage() {
+  if (!imageB64) return;
+  if (!apiKey) { showError('أدخل Gemini API Key أولاً'); return; }
+  lastAnalyzeType = 'image';
+  showLoading();
+
+  const prompt = `أنت خبير في لعبة eFootball. حلل هذه التشكيلة وأجب بـ JSON فقط بدون أي نص خارجه:
+{
+  "formation": "التشكيلة",
+  "teamName": "اسم النادي أو null",
+  "overallPower": رقم أو null,
+  "players": [{"pos":"GK","name":"اسم","rating":101}],
+  "strengths": ["قوة1","قوة2","قوة3"],
+  "weaknesses": ["ضعف1","ضعف2"],
+  "suggestions": ["اقتراح1","اقتراح2","اقتراح3"],
+  "playStyle": "وصف أسلوب اللعب",
+  "overallScore": 8,
+  "attackScore": 8,
+  "defenseScore": 7
+}`;
+
+  try {
+    const text = await callGemini([{
+      parts: [
+        { inline_data: { mime_type: imageMime, data: imageB64 } },
+        { text: prompt }
+      ]
+    }]);
+    const json = JSON.parse(text.match(/\{[\s\S]*\}/)[0]);
+    renderResults(json);
+  } catch(e) {
+    showError(e.message);
+  }
+}
+
+// ========== Analyze Manual ==========
+async function analyzeManual() {
+  if (!apiKey) { showError('أدخل Gemini API Key أولاً'); return; }
+  const players = formations[currentFormation].map((p, i) => ({
+    pos: p.pos,
+    name: document.getElementById(`pn_${i}`).value.trim() || '—',
+    rating: parseInt(document.getElementById(`pr_${i}`).value) || 0
+  }));
+  const filled = players.filter(p => p.rating > 0);
+  if (filled.length < 6) { showError('أدخل على الأقل 6 لاعبين'); return; }
+  lastAnalyzeType = 'manual';
+  showLoading();
+
+  const prompt = `أنت خبير eFootball. حلل هذه التشكيلة:
+التشكيلة: ${currentFormation}
+اللاعبون: ${players.map(p=>`${p.pos}:${p.name}(${p.rating})`).join(', ')}
+
+أجب بـ JSON فقط:
+{
+  "formation": "${currentFormation}",
+  "teamName": null,
+  "overallPower": null,
+  "players": ${JSON.stringify(players)},
+  "strengths": ["قوة1","قوة2","قوة3"],
+  "weaknesses": ["ضعف1","ضعف2"],
+  "suggestions": ["اقتراح1","اقتراح2","اقتراح3"],
+  "playStyle": "وصف",
+  "overallScore": 7,
+  "attackScore": 7,
+  "defenseScore": 7
+}`;
+
+  try {
+    const text = await callGemini([{ parts: [{ text: prompt }] }]);
+    const json = JSON.parse(text.match(/\{[\s\S]*\}/)[0]);
+    renderResults(json);
+  } catch(e) {
+    showError(e.message);
+  }
+}
+
+// ========== Render ==========
+function ratingColor(r) {
+  if (r >= 100) return 'rg';
+  if (r >= 90) return 'ro';
+  return 'rr';
+}
+
+function renderResults(d) {
+  hideLoading();
+  const players = d.players || [];
+  const rated = players.filter(p => p.rating > 0);
+  const avg = rated.length ? Math.round(rated.reduce((s,p)=>s+p.rating,0)/rated.length) : '—';
+
+  const res = document.getElementById('results');
+  res.style.display = 'block';
+  res.innerHTML = `
+    <div class="rcard gold">
+      <div class="rcard-title">⭐ نظرة عامة</div>
+      <div class="scores-row">
+        <div class="score-circle sg"><div class="n">${d.overallScore||'—'}</div><div class="l">تقييم عام</div></div>
+        <div class="score-circle sg2"><div class="n">${d.attackScore||'—'}</div><div class="l">الهجوم</div></div>
+        <div class="score-circle sg3"><div class="n">${d.defenseScore||'—'}</div><div class="l">الدفاع</div></div>
+      </div>
+      <div style="text-align:center;margin-top:12px;font-size:13px;color:#7a9cc0">
+        التشكيلة: <strong style="color:var(--gold)">${d.formation||'—'}</strong>
+        ${d.teamName?` | النادي: <strong style="color:var(--gold)">${d.teamName}</strong>`:''}
+        ${d.overallPower?` | القوة الجماعية: <strong style="color:var(--cyan)">${d.overallPower}</strong>`:''}
+        | متوسط الطاقة: <strong style="color:var(--gold)">${avg}</strong>
+      </div>
+    </div>
+
+    ${players.length ? `
+    <div class="rcard">
+      <div class="rcard-title">👥 اللاعبون (${players.length})</div>
+      <div class="players-list">
+        ${players.map(p=>`
+          <div class="pitem">
+            <div class="pitem-left">
+              <div class="pos-tag">${p.pos}</div>
+              <div class="pname">${p.name||'—'}</div>
+            </div>
+            <div class="prating ${ratingColor(p.rating)}">${p.rating||'—'}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>` : ''}
+
+    ${d.strengths?.length ? `
+    <div class="rcard">
+      <div class="rcard-title" style="color:var(--green)">💪 نقاط القوة</div>
+      <div class="analysis-text">${d.strengths.map(s=>`<div class="g">✅ ${s}</div>`).join('')}</div>
+    </div>` : ''}
+
+    ${d.weaknesses?.length ? `
+    <div class="rcard">
+      <div class="rcard-title" style="color:var(--red)">⚠️ نقاط الضعف</div>
+      <div class="analysis-text">${d.weaknesses.map(w=>`<div class="r">❌ ${w}</div>`).join('')}</div>
+    </div>` : ''}
+
+    ${d.suggestions?.length ? `
+    <div class="rcard">
+      <div class="rcard-title" style="color:var(--cyan)">🔄 اقتراحات التحسين</div>
+      <div class="analysis-text">${d.suggestions.map(s=>`<div class="c">💡 ${s}</div>`).join('')}</div>
+    </div>` : ''}
+
+    ${d.playStyle ? `
+    <div class="rcard">
+      <div class="rcard-title">🎯 أسلوب اللعب</div>
+      <div class="analysis-text">${d.playStyle}</div>
+    </div>` : ''}
+
+    <button class="analyze-btn" style="background:linear-gradient(135deg,var(--dark2),var(--dark3));color:var(--gold);border:1px solid rgba(255,215,0,0.3);" onclick="hideResults()">
+      🔄 تحليل جديد
+    </button>
+  `;
+
+  res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ========== Utils ==========
+function showLoading() {
+  document.getElementById('loadingCard').style.display = 'block';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('errorBox').style.display = 'none';
+}
+
+function hideLoading() {
+  document.getElementById('loadingCard').style.display = 'none';
+}
+
+function showError(msg) {
+  hideLoading();
+  document.getElementById('errorBox').style.display = 'block';
+  document.getElementById('errorMsg').textContent = msg;
+}
+
+function hideResults() {
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('errorBox').style.display = 'none';
+  document.getElementById('loadingCard').style.display = 'none';
+}
+
+function retry() {
+  if (lastAnalyzeType === 'image') analyzeImage();
+  else if (lastAnalyzeType === 'manual') analyzeManual();
+}
+</script>
+
+</body>
+</html>
